@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>QR de Emergencia Médica – Generador</title>
+  <style>
+    :root {
+      --rojo: #c62828; --rojo-osc: #a51f1f; --rojo-claro: #fdecea; --rojo-borde: #f3c4c4;
+      --verde: #1b7f3b; --verde-claro: #e7f6ec;
+      --tinta: #1f2328; --gris: #5f6368; --gris-claro: #8a8f98; --borde: #dfe2e6; --fondo: #f5f6f8;
+      --azul: #1a73e8; --radio: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--fondo); color: var(--tinta); font-size: 16px; line-height: 1.4; }
+
+    /* ---------- Encabezado ---------- */
+    .barra { background: linear-gradient(135deg, #d32f2f, #b71c1c); color: #fff; padding: 16px 24px; display: flex; align-items: center; gap: 14px; }
+    .barra .logo { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 24px; flex: none; }
+    .barra h1 { margin: 0; font-size: 21px; }
+    .barra p { margin: 2px 0 0; opacity: .92; font-size: 14px; }
+
+    /* ---------- Pestañas de personas ---------- */
+    .personas { display: flex; align-items: center; gap: 8px; padding: 14px 24px 0; flex-wrap: wrap; }
+    .personas .tit { font-size: 13px; font-weight: 700; color: var(--gris); text-transform: uppercase; letter-spacing: .5px; margin-right: 4px; }
+    .chip { font: inherit; font-size: 15px; border: 1.5px solid var(--borde); background: #fff; color: var(--tinta); border-radius: 999px; padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all .15s; }
+    .chip:hover { border-color: #c4c8ce; background: #fafafa; }
+    .chip.activa { background: var(--rojo); border-color: var(--rojo); color: #fff; font-weight: 600; box-shadow: 0 2px 6px rgba(198,40,40,.3); }
+    .chip .ini { width: 24px; height: 24px; border-radius: 50%; background: var(--rojo-claro); color: var(--rojo); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+    .chip.activa .ini { background: rgba(255,255,255,.25); color: #fff; }
+    .chip.nueva { border-style: dashed; color: var(--rojo); font-weight: 600; }
+    .personas .der { margin-left: auto; display: flex; gap: 8px; }
+
+    /* ---------- Distribución ---------- */
+    .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 14px 24px 32px; align-items: start; max-width: 1500px; }
+    .col-vista { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: thin; padding-bottom: 2px; }
+    @media (max-width: 1000px) {
+      .app { grid-template-columns: 1fr; padding: 14px; }
+      .personas { padding: 14px 14px 0; }
+      .col-vista { position: static; max-height: none; overflow: visible; }
+    }
+
+    .card { background: #fff; border-radius: var(--radio); padding: 20px 22px; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 1px 8px rgba(0,0,0,.04); border: 1px solid #eceef1; margin-bottom: 16px; }
+    .card-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+    .num { width: 32px; height: 32px; border-radius: 50%; background: var(--rojo); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 15px; flex: none; }
+    .num.opc { background: #eceef1; color: var(--gris); }
+    .card h2 { margin: 0; font-size: 18px; }
+    .card .desc { margin: 0 0 14px 44px; color: var(--gris); font-size: 14px; }
+    .card-cab .accion { margin-left: auto; }
+
+    /* ---------- Progreso ---------- */
+    .progreso { display: flex; align-items: center; gap: 14px; }
+    .progreso .barra-p { flex: 1; height: 10px; background: #eceef1; border-radius: 99px; overflow: hidden; }
+    .progreso .relleno { height: 100%; background: linear-gradient(90deg, #ef6c00, #f9a825); border-radius: 99px; transition: width .3s, background .3s; }
+    .progreso .relleno.listo { background: linear-gradient(90deg, #2e7d32, #43a047); }
+    .progreso .txt { font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .pendientes { margin: 8px 0 0; font-size: 13.5px; color: var(--gris); }
+
+    /* ---------- Campos ---------- */
+    .campo { margin-bottom: 14px; }
+    .campo:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #2d3136; }
+    label .opc { font-weight: 400; color: var(--gris-claro); }
+    label .req { color: var(--rojo); }
+    input, select, textarea { width: 100%; padding: 11px 13px; border: 1.5px solid var(--borde); border-radius: 10px; font: inherit; background: #fff; color: var(--tinta); transition: border-color .15s, box-shadow .15s; min-height: 46px; }
+    textarea { resize: vertical; min-height: 64px; line-height: 1.4; }
+    input::placeholder, textarea::placeholder { color: #a3a8b0; }
+    input:hover, textarea:hover, select:hover { border-color: #c4c8ce; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px rgba(26,115,232,.18); }
+    .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 14px; }
+    .ayuda { font-size: 13px; color: var(--gris); margin: 6px 0 0; line-height: 1.45; }
+    .con-extra { position: relative; }
+    .etq-edad { display: inline-block; margin-left: 8px; background: var(--verde-claro); color: var(--verde); font-weight: 600; font-size: 12.5px; padding: 1px 9px; border-radius: 99px; }
+    .etq-edad:empty { display: none; }
+
+    /* Tipo de sangre en botones */
+    .sangres { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sangres label { margin: 0; }
+    .sangres input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; min-height: 0; }
+    .sangres span { display: grid; place-items: center; min-width: 54px; height: 44px; padding: 0 12px; border: 1.5px solid var(--borde); border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; background: #fff; transition: all .15s; }
+    .sangres span:hover { border-color: #c4c8ce; }
+    .sangres input:checked + span { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+    .sangres input:focus-visible + span { box-shadow: 0 0 0 3px rgba(26,115,232,.3); }
+    .sangres .nose span { font-weight: 500; color: var(--gris); }
+    .sangres .nose input:checked + span { background: #5f6368; border-color: #5f6368; color: #fff; }
+
+    /* Contactos */
+    .ccard { border: 1.5px solid var(--borde); border-radius: 12px; padding: 14px 14px 12px; margin-bottom: 10px; background: #fcfcfd; }
+    .ccard.principal { border-color: var(--rojo-borde); background: #fffafa; }
+    .ccard-tit { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; margin-bottom: 10px; }
+    .ccard-tit .ico { width: 28px; height: 28px; border-radius: 50%; background: #eceef1; display: grid; place-items: center; font-size: 14px; }
+    .ccard.principal .ico { background: var(--rojo-claro); }
+    .badge { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; background: var(--rojo); color: #fff; padding: 2px 8px; border-radius: 99px; }
+    .ccard .fila { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 10px; }
+    .ccard .campo { margin-bottom: 0; }
+    .ccard label { font-size: 13px; font-weight: 600; color: var(--gris); margin-bottom: 4px; }
+    .ccard input { background: #fff; }
+
+    .rapidos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .rapido { font: inherit; font-size: 13px; border: 1px dashed #c4c8ce; background: #fff; border-radius: 99px; padding: 4px 11px; cursor: pointer; color: var(--gris); }
+    .rapido:hover { border-color: var(--rojo); color: var(--rojo); }
+
+    details.card > summary { list-style: none; cursor: pointer; }
+    details.card > summary::-webkit-details-marker { display: none; }
+    details.card > summary .flecha { margin-left: auto; transition: transform .2s; color: var(--gris); font-size: 18px; }
+    details.card[open] > summary .flecha { transform: rotate(180deg); }
+    details.card[open] > summary { margin-bottom: 4px; }
+    details.card:not([open]) .desc { margin-bottom: 0; }
+
+    /* ---------- Botones ---------- */
+    button, .btn { font: inherit; font-size: 15px; border: 1.5px solid var(--borde); background: #fff; border-radius: 10px; padding: 10px 14px; cursor: pointer; text-decoration: none; color: var(--tinta); display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all .15s; }
+    button:hover, .btn:hover { background: #f6f7f8; border-color: #c4c8ce; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .primario { background: var(--rojo); border-color: var(--rojo); color: #fff; font-weight: 600; }
+    .primario:hover { background: var(--rojo-osc); border-color: var(--rojo-osc); }
+    .grande { padding: 13px 20px; font-size: 16px; }
+    .peq { padding: 6px 11px; font-size: 13.5px; border-radius: 8px; }
+    .texto-rojo { color: var(--rojo); border-color: var(--rojo-borde); }
+    .texto-rojo:hover { background: var(--rojo-claro); border-color: var(--rojo); }
+    .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    /* ---------- Vista previa ---------- */
+    .aviso { display: flex; gap: 10px; background: #fff8e1; border: 1px solid #ffe08a; padding: 11px 13px; border-radius: 10px; font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
+    .aviso::before { content: "ℹ️"; }
+    .aviso.mal { background: var(--rojo-claro); border-color: var(--rojo-borde); }
+    .aviso.mal::before { content: "⚠️"; }
+    .vista { background: repeating-linear-gradient(45deg, #eef0f3, #eef0f3 10px, #e9ebee 10px, #e9ebee 20px); border-radius: 12px; padding: 16px; overflow: hidden; }
+    .vista .etq { font-size: 12.5px; color: var(--gris); margin: 0 0 6px; font-weight: 600; }
+    .vista .par { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+    .vista .calco { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+    .escaneo { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; margin-left: auto; white-space: nowrap; }
+    .escaneo.bien { background: var(--verde-claro); color: var(--verde); }
+    .escaneo.regular { background: #fff4d6; color: #8a5a00; }
+    .escaneo.mal { background: var(--rojo-claro); color: var(--rojo); }
+    .tamano { font-size: 12px; font-weight: 500; color: var(--gris); }
+    .opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 14px; }
+    .opciones label { font-size: 13px; }
+    .estado-web { font-size: 13px; color: var(--gris); margin-top: 6px; line-height: 1.45; word-break: break-all; }
+    .estado-web.ok { color: var(--verde); }
+
+    /* ============ Piezas imprimibles (en mm, tamaño real) ============ */
+    .imp, .imp *, .vista, .vista * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .par { display: inline-flex; background: #fff; }
+    .tarjeta { width: 85.6mm; height: 54mm; border: 0.3mm dashed #888; position: relative; overflow: hidden; background: #fff; font-family: Arial, Helvetica, sans-serif; color: #000; line-height: normal; }
+    .tarjeta + .tarjeta { border-left: 0.3mm dashed #bbb; }
+    .t-banda { background: #c62828; color: #fff; height: 8.5mm; display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.05; }
+    .t-banda b { font-size: 4.1mm; letter-spacing: 0.25mm; }
+    .t-banda span { font-size: 2.3mm; }
+    .t-cuerpo { display: flex; gap: 2mm; padding: 1.2mm 2mm 0 1.5mm; }
+    .t-cuerpo figure, .r-cuerpo figure { margin: 0; text-align: center; flex: none; }
+    .t-cuerpo svg { width: 37mm; height: 37mm; display: block; }
+    .t-cuerpo figcaption, .r-cuerpo figcaption { font-size: 2.3mm; line-height: 1.1; margin-top: -0.4mm; }
+    .t-info { flex: 1; min-width: 0; font-size: 2.5mm; line-height: 1.25; padding-top: 0.6mm; }
+    .t-info p, .r-info p { margin: 0 0 0.8mm; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .t-info .nom { font-size: 3.3mm; font-weight: 700; line-height: 1.15; margin-bottom: 1.2mm; }
+    .t-info .alerg, .r-info .alerg { color: #b00020; font-weight: 700; }
+    .t-llamar { background: #fdecea; border-left: 0.8mm solid #c62828; padding: 0.8mm 1.2mm; font-size: 2.4mm; line-height: 1.25; margin-top: 1.2mm; }
+    .t-llamar b { display: block; font-size: 2.9mm; }
+    .reverso { padding: 1.8mm 2.4mm; }
+    .reverso h4 { margin: 0 0 1.2mm; font-size: 3mm; color: #c62828; border-bottom: 0.3mm solid #c62828; padding-bottom: 0.5mm; }
+    .r-cuerpo { display: flex; gap: 2mm; }
+    .r-cuerpo svg { width: 33mm; height: 33mm; display: block; }
+    .r-info { flex: 1; min-width: 0; font-size: 2.3mm; line-height: 1.22; max-height: 44mm; overflow: hidden; }
+    .reverso .doblar { position: absolute; bottom: 0.8mm; right: 2mm; font-size: 1.8mm; color: #999; background: #fff; }
+
+    .calco { width: var(--s); height: var(--s); border: 0.6mm solid #c62828; border-radius: calc(var(--s) * 0.08); background: #fff; display: inline-flex; flex-direction: column; align-items: center; overflow: hidden; font-family: Arial, Helvetica, sans-serif; color: #000; vertical-align: top; line-height: normal; }
+    .c-banda { width: 100%; background: #c62828; color: #fff; text-align: center; font-weight: 700; font-size: calc(var(--s) * 0.085); line-height: 1; padding: calc(var(--s) * 0.035) 0 calc(var(--s) * 0.03); letter-spacing: 0.1mm; }
+    .calco svg { width: calc(var(--s) * 0.66); height: calc(var(--s) * 0.66); display: block; margin-top: calc(var(--s) * 0.01); }
+    .c-pie { font-size: calc(var(--s) * 0.068); font-weight: 700; text-align: center; line-height: 1.05; padding: 0 1mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .c-pie span { font-weight: 400; }
+
+    #hoja { display: none; }
+    .h-persona { break-inside: avoid; page-break-inside: avoid; margin-bottom: 8mm; }
+    .h-titulo { font: 3mm Arial, sans-serif; color: #555; margin: 0 0 2mm; }
+    .h-calcos { display: flex; flex-wrap: wrap; gap: 3mm; margin-top: 4mm; }
+
+    @page { size: letter; margin: 10mm; }
+    @media print {
+      body { background: #fff; }
+      .barra, .personas, .app { display: none !important; }
+      #hoja { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="barra">
+    <div class="logo" aria-hidden="true">&#10010;</div>
+    <div>
+      <h1>QR de Emergencia Médica</h1>
+      <p>Llena los datos, revisa la vista previa e imprime. Gratis, y los datos se quedan en esta computadora.</p>
+    </div>
+  </header>
+
+  <!-- ===== Pestañas de personas ===== -->
+  <nav class="personas" aria-label="Personas">
+    <span class="tit">Personas</span>
+    <div id="lista" style="display:contents"></div>
+    <button class="chip nueva" id="agregar">+ Agregar persona</button>
+    <div class="der">
+      <button class="peq" id="exportar" title="Guarda una copia de los datos en un archivo">&#128190; Descargar respaldo</button>
+      <button class="peq" id="importarBtn" title="Carga los datos desde un respaldo">&#128194; Cargar respaldo</button>
+      <input type="file" id="importar" accept=".json,application/json" hidden>
+    </div>
+  </nav>
+
+  <div class="app">
+    <!-- ===== Formulario ===== -->
+    <main id="formulario">
+      <section class="card">
+        <div class="progreso">
+          <div class="barra-p"><div class="relleno" id="pRelleno" style="width:0"></div></div>
+          <span class="txt" id="pTexto">0%</span>
+        </div>
+        <p class="pendientes" id="pPendientes"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-cab">
+          <span class="num">1</span><h2>¿Quién es?</h2>
+          <button class="peq texto-rojo accion" id="borrar" title="Eliminar a esta persona">&#128465; Eliminar</button>
+        </div>
+        <p class="desc">Datos básicos para identificar a la persona.</p>
+
+        <div class="campo">
+          <label for="f-nombre">Nombre completo <span class="req">*</span></label>
+          <input id="f-nombre" data-campo="nombre" autocomplete="off" placeholder="Ej. Rosa María López Hernández">
+        </div>
+
+        <div class="campo">
+          <label for="f-nacimiento">Fecha de nacimiento <span class="etq-edad" id="edad"></span></label>
+          <input id="f-nacimiento" data-campo="nacimiento" type="date" style="max-width:260px">
+        </div>
+
+        <div class="campo">
+          <label id="lbl-sangre">Tipo de sangre</label>
+          <div class="sangres" role="radiogroup" aria-labelledby="lbl-sangre">
+            <label><input type="radio" name="sangre" data-campo="sangre" value="O+"><span>O+</span></label>
+            <label><input type="radio" name="sangre" data-campo="sangre" value="O-"><span>O−</span></label>
+            <label><input type="radio" name="sangre" data-campo="sangre" value="A+"><span>A+</span></label>
+            <label><input type="radio" name="sangre" data-campo="sangre" value="A-"><span>A−</span></label>
+            <label><input type="radio" name="sangre" data-campo="sangre" value="B+"><span>B+</span></label>
+            <label><input type="radio" name="sangre" data-campo="sangre" value="B-"><span>B−</span></label>
+            <label><input type="radio" name="sangre" data-campo="sangre" value="AB+"><span>AB+</span></label>
+            <label><input type="radio" name="sangre" data-campo="sangre" value="AB-"><span>AB−</span></label>
+            <label class="nose"><input type="radio" name="sangre" data-campo="sangre" value=""><span>No sé</span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-cab"><span class="num">2</span><h2>¿A quién llamar?</h2></div>
+        <p class="desc">El contacto principal aparece impreso en la tarjeta y la calcomanía.</p>
+        <div id="contactos"></div>
+        <datalist id="parentescos">
+          <option>Hija</option><option>Hijo</option><option>Esposa</option><option>Esposo</option>
+          <option>Nieta</option><option>Nieto</option><option>Hermana</option><option>Hermano</option>
+          <option>Sobrina</option><option>Sobrino</option><option>Nuera</option><option>Yerno</option>
+          <option>Vecina</option><option>Vecino</option><option>Cuidadora</option><option>Cuidador</option>
+        </datalist>
+      </section>
+
+      <section class="card">
+        <div class="card-cab"><span class="num">3</span><h2>Salud</h2></div>
+        <p class="desc">Lo que un médico o paramédico necesita saber. Escribe textos cortos.</p>
+
+        <div class="campo">
+          <label for="f-alergias">Alergias <span class="opc">(medicamentos, alimentos…)</span></label>
+          <textarea id="f-alergias" data-campo="alergias" rows="2" placeholder="Ej. Penicilina, mariscos"></textarea>
+          <div class="rapidos">
+            <button type="button" class="rapido" data-rellenar="alergias" data-valor="Ninguna conocida">+ Ninguna conocida</button>
+            <button type="button" class="rapido" data-agregar="alergias" data-valor="Penicilina">+ Penicilina</button>
+            <button type="button" class="rapido" data-agregar="alergias" data-valor="Aspirina">+ Aspirina</button>
+            <button type="button" class="rapido" data-agregar="alergias" data-valor="Sulfas">+ Sulfas</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="f-enfermedades">Enfermedades o condiciones</label>
+          <textarea id="f-enfermedades" data-campo="enfermedades" rows="2" placeholder="Ej. Diabetes tipo 2, hipertensión"></textarea>
+          <div class="rapidos">
+            <button type="button" class="rapido" data-agregar="enfermedades" data-valor="Diabetes">+ Diabetes</button>
+            <button type="button" class="rapido" data-agregar="enfermedades" data-valor="Hipertensión">+ Hipertensión</button>
+            <button type="button" class="rapido" data-agregar="enfermedades" data-valor="Marcapasos">+ Marcapasos</button>
+            <button type="button" class="rapido" data-agregar="enfermedades" data-valor="Alzheimer">+ Alzheimer</button>
+            <button type="button" class="rapido" data-agregar="enfermedades" data-valor="Epilepsia">+ Epilepsia</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="f-medicamentos">Medicamentos que toma</label>
+          <textarea id="f-medicamentos" data-campo="medicamentos" rows="2" placeholder="Ej. Metformina 850 mg, Losartán 50 mg"></textarea>
+        </div>
+      </section>
+
+      <details class="card" id="masDatos">
+        <summary class="card-cab">
+          <span class="num opc">4</span><h2>Datos adicionales <span class="opc" style="font-weight:400;color:var(--gris-claro);font-size:15px">(opcional)</span></h2>
+          <span class="flecha" aria-hidden="true">&#9662;</span>
+        </summary>
+        <p class="desc">Médico, seguro, domicilio y otras notas útiles.</p>
+
+        <div class="fila">
+          <div class="campo">
+            <label for="f-medico">Médico</label>
+            <input id="f-medico" data-campo="medico" placeholder="Ej. Dr. Pérez">
+          </div>
+          <div class="campo">
+            <label for="f-medicoTel">Teléfono del médico</label>
+            <input id="f-medicoTel" data-campo="medicoTel" type="tel" inputmode="tel" placeholder="Ej. 33 3615 2020">
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="f-seguro">Seguro médico / Núm. de afiliación</label>
+          <input id="f-seguro" data-campo="seguro" placeholder="Ej. IMSS, clínica 20">
+        </div>
+
+        <div class="campo">
+          <label for="f-direccion">Domicilio <span class="opc">(útil si la persona se desorienta)</span></label>
+          <input id="f-direccion" data-campo="direccion" placeholder="Ej. Col. Centro, Guadalajara">
+        </div>
+
+        <div class="campo">
+          <label for="f-notas">Notas importantes</label>
+          <textarea id="f-notas" data-campo="notas" rows="2" placeholder="Ej. Usa aparato auditivo. Hable despacio."></textarea>
+        </div>
+
+        <div class="fila">
+          <div class="campo">
+            <label for="f-emergencia">Número de emergencias</label>
+            <input id="f-emergencia" data-campo="emergencia" type="tel" inputmode="tel" placeholder="911">
+          </div>
+          <div class="campo">
+            <label for="f-pais">Código de país <span class="opc">(para WhatsApp)</span></label>
+            <input id="f-pais" data-campo="pais" type="tel" inputmode="numeric" placeholder="52">
+          </div>
+        </div>
+      </details>
+    </main>
+
+    <!-- ===== Vista previa ===== -->
+    <aside class="col-vista">
+      <section class="card">
+        <div class="card-cab" style="margin-bottom:12px">
+          <h2>Vista previa</h2><span class="tamano" id="tamano"></span>
+          <span class="escaneo" id="escaneo"></span>
+        </div>
+        <div id="avisos"></div>
+        <div class="vista" id="vistaCaja">
+          <p class="etq">TARJETA DE CARTERA · frente | reverso</p>
+          <div id="vTarjeta"></div>
+          <p class="etq" style="margin-top:14px">CALCOMANÍA · bastón, andadera o celular</p>
+          <div id="vCalco"></div>
+        </div>
+        <div class="acciones">
+          <a class="btn" id="probar" target="_blank" rel="noopener">&#128241; Probar la ficha web</a>
+          <button id="pngWeb">&#11015; QR web (imagen)</button>
+          <button id="pngTexto">&#11015; QR sin internet (imagen)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-cab" style="margin-bottom:12px"><h2>&#128424; Imprimir</h2></div>
+        <div class="opciones">
+          <div>
+            <label for="o-tarjeta">Tarjeta de cartera</label>
+            <select id="o-tarjeta"><option value="1">Sí, incluir</option><option value="0">No</option></select>
+          </div>
+          <div>
+            <label for="o-calcoN">Calcomanías</label>
+            <select id="o-calcoN"><option value="0">Ninguna</option><option>2</option><option selected>4</option><option>6</option><option>8</option><option>12</option></select>
+          </div>
+          <div>
+            <label for="o-calcoTam">Tamaño de calcomanía</label>
+            <select id="o-calcoTam">
+              <option value="40">Chica (4 × 4 cm)</option>
+              <option value="50" selected>Mediana (5 × 5 cm)</option>
+              <option value="65">Grande (6.5 × 6.5 cm)</option>
+            </select>
+          </div>
+          <div>
+            <label for="o-calcoQR">QR de la calcomanía</label>
+            <select id="o-calcoQR">
+              <option value="web">Ficha web (recomendado)</option>
+              <option value="texto">Sin internet</option>
+            </select>
+          </div>
+        </div>
+        <div class="acciones">
+          <button class="primario grande" id="imprimir">&#128424; Imprimir esta persona</button>
+          <button class="grande" id="imprimirTodas">Imprimir todas</button>
+        </div>
+        <p class="ayuda">En la ventana de impresión elige <b>escala 100%</b> (no "ajustar a la página") y activa <b>gráficos de fondo</b> para que salga el rojo.</p>
+      </section>
+
+      <details class="card" id="cardWeb">
+        <summary class="card-cab"><h2>&#127760; Ficha web</h2><span class="flecha" aria-hidden="true">&#9662;</span></summary>
+        <p class="ayuda" style="margin:8px 0 10px">Pega aquí la dirección de tu página publicada para agregar el QR con botones para llamar y enviar ubicación. Ver <b>LEEME.md</b>.</p>
+        <input id="baseUrl" type="url" placeholder="https://usuario.github.io/qr-emergencia/ver.html" aria-label="Dirección de la ficha publicada">
+        <div id="baseEstado" class="estado-web"></div>
+      </details>
+    </aside>
+  </div>
+
+  <div id="hoja" class="imp"></div>
+
+  <script src="lib/qrcode.js"></script>
+  <script src="lib/formato.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var F = window.Formato;
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+
+    var LS_P = 'qradulto.personas', LS_B = 'qradulto.baseUrl', LS_O = 'qradulto.opciones';
+    var $ = function (id) { return document.getElementById(id); };
+    var NUM_CONTACTOS = 3;
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function nuevaPersona() {
+      var c = [];
+      for (var i = 0; i < NUM_CONTACTOS; i++) c.push({ nombre: '', relacion: '', tel: '' });
+      return {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        nombre: '', nacimiento: '', sangre: '', alergias: '', enfermedades: '', medicamentos: '',
+        medico: '', medicoTel: '', seguro: '', direccion: '', notas: '',
+        pais: '52', emergencia: '911', contactos: c
+      };
+    }
+
+    function leerJSON(k, def) {
+      try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; }
+    }
+
+    var personas = leerJSON(LS_P, []);
+    if (!Array.isArray(personas) || !personas.length) personas = [nuevaPersona()];
+    personas.forEach(normalizar);
+    var actual = 0;
+    var opciones = Object.assign({ calcoN: '4', calcoTam: '50', calcoQR: 'web', tarjeta: '1' }, leerJSON(LS_O, {}));
+
+    function normalizar(p) {
+      var base = nuevaPersona();
+      Object.keys(base).forEach(function (k) { if (p[k] == null) p[k] = base[k]; });
+      while (p.contactos.length < NUM_CONTACTOS) p.contactos.push({ nombre: '', relacion: '', tel: '' });
+    }
+
+    function guardar() {
+      try { localStorage.setItem(LS_P, JSON.stringify(personas)); } catch (e) {}
+    }
+
+    /* ---------------- Dirección de la ficha web ---------------- */
+
+    function baseAuto() {
+      if (/^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
+        return location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '') + 'ver.html';
+      }
+      return '';
+    }
+
+    function baseUrl() {
+      var v = F.limpiar($('baseUrl').value);
+      if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v;
+      if (v && !/\.html?$/i.test(v)) v = v.replace(/\/?$/, '/') + 'ver.html';
+      return v || baseAuto();
+    }
+
+    /* ---------------- QR ---------------- */
+
+    function hacerQR(texto) {
+      var qr = qrcode(0, 'M');
+      qr.addData(texto);
+      qr.make();
+      return qr;
+    }
+
+    function svgQR(qr, borde) {
+      borde = borde == null ? 2 : borde;
+      var n = qr.getModuleCount(), t = n + borde * 2, d = '';
+      for (var r = 0; r < n; r++) {
+        var c = 0;
+        while (c < n) {
+          if (qr.isDark(r, c)) {
+            var ini = c;
+            while (c < n && qr.isDark(r, c)) c++;
+            d += 'M' + (ini + borde) + ' ' + (r + borde) + 'h' + (c - ini) + 'v1h-' + (c - ini) + 'z';
+          } else c++;
+        }
+      }
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + t + ' ' + t +
+        '" shape-rendering="crispEdges" role="img" aria-label="Código QR"><rect width="' + t + '" height="' + t +
+        '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+    }
+
+    function qrsDe(p) {
+      var r = { texto: null, web: null, url: '', error: '' };
+      try {
+        r.texto = hacerQR(F.textoEmergencia(p));
+        var b = baseUrl();
+        if (b) { r.url = b + '#' + F.codificar(p); r.web = hacerQR(r.url); }
+      } catch (e) {
+        r.error = 'Hay demasiado texto para un QR. Acorta las notas, el domicilio o los medicamentos.';
+      }
+      return r;
+    }
+
+    /* ---------------- Piezas imprimibles ---------------- */
+
+    // Frente: QR principal grande (ficha web si existe) + datos clave.
+    // Reverso: QR "sin internet" + resto de la información impresa.
+    function htmlTarjeta(p, q) {
+      var cs = F.contactosValidos(p);
+      function lin(etq, v, cls) {
+        v = F.limpiar(v);
+        return v ? '<p' + (cls ? ' class="' + cls + '"' : '') + '><b>' + etq + ':</b> ' + esc(v) + '</p>' : '';
+      }
+
+      var principal = q.web || q.texto;
+      var frente = '<div class="tarjeta"><div class="t-banda"><b>EMERGENCIA MÉDICA</b><span>Escanea el código con la cámara del celular</span></div>' +
+        '<div class="t-cuerpo"><figure>' + svgQR(principal) + '<figcaption>' +
+        (q.web ? '<b>Escanéame:</b> ficha completa' : '<b>Escanéame</b>') + '</figcaption></figure>' +
+        '<div class="t-info"><p class="nom">' + esc(p.nombre || 'Nombre de la persona') + '</p>' +
+        lin('Sangre', p.sangre) + lin('Alergias', p.alergias, 'alerg');
+      frente += cs.length
+        ? '<div class="t-llamar">&#128222; Llamar a ' + esc(F.nombreContacto(cs[0])) + '<b>' + esc(F.limpiar(cs[0].tel)) + '</b></div>'
+        : '<div class="t-llamar">Agrega un contacto de emergencia</div>';
+      frente += '</div></div></div>';
+
+      var e = F.edad(p.nacimiento);
+      var info = lin('Enfermedades', p.enfermedades) + lin('Medicamentos', p.medicamentos);
+      cs.slice(1).forEach(function (c) { info += lin('Otro contacto', F.nombreContacto(c) + ' ' + F.limpiar(c.tel)); });
+      info += lin('Médico', [F.limpiar(p.medico), F.limpiar(p.medicoTel)].join(' ')) +
+        lin('Seguro', p.seguro) +
+        lin('Nacimiento', F.fechaBonita(p.nacimiento) + (e != null ? ' (' + e + ' años)' : '')) +
+        lin('Domicilio', p.direccion) + lin('Notas', p.notas);
+      if (!q.web) info = lin('Sangre', p.sangre) + lin('Alergias', p.alergias, 'alerg') + info;
+
+      var rev = '<div class="tarjeta reverso"><h4>Información médica</h4><div class="r-cuerpo">';
+      if (q.web) rev += '<figure>' + svgQR(q.texto) + '<figcaption><b>Sin internet</b><br>(solo texto)</figcaption></figure>';
+      rev += '<div class="r-info">' + info + '</div></div><span class="doblar">Doblar aquí &#8592;</span></div>';
+
+      return '<div class="par">' + frente + rev + '</div>';
+    }
+
+    function htmlCalco(p, qr, tam) {
+      var c = F.contactosValidos(p)[0];
+      var pie = c ? 'Llamar: <span>' + esc(F.limpiar(c.tel)) + '</span>' : 'ESCANÉAME';
+      return '<div class="calco" style="--s:' + tam + 'mm"><div class="c-banda">EMERGENCIA MÉDICA</div>' +
+        svgQR(qr) + '<div class="c-pie">' + pie + '</div></div>';
+    }
+
+    function qrCalco(q) {
+      return (opciones.calcoQR === 'web' && q.web) ? q.web : q.texto;
+    }
+
+    // tamaño de cada cuadrito del QR en mm; < 0.38 mm cuesta trabajo escanear
+    function mmPorModulo(qr, ladoMm) { return ladoMm / (qr.getModuleCount() + 4); }
+
+    /* ---------------- Formulario ---------------- */
+
+    function pintarContactos() {
+      var h = '';
+      for (var i = 0; i < NUM_CONTACTOS; i++) {
+        var pr = i === 0;
+        h += '<div class="ccard' + (pr ? ' principal' : '') + '">' +
+          '<div class="ccard-tit"><span class="ico">&#128222;</span>Contacto ' + (i + 1) +
+          (pr ? ' <span class="badge">Principal</span>' : ' <span class="opc" style="font-weight:400;color:var(--gris-claro)">(opcional)</span>') + '</div>' +
+          '<div class="fila">' +
+          '<div class="campo"><label for="c' + i + 'n">Nombre</label><input id="c' + i + 'n" data-c="' + i + '" data-k="nombre" autocomplete="off" placeholder="' + (pr ? 'Ej. María' : 'Nombre') + '"></div>' +
+          '<div class="campo"><label for="c' + i + 'r">Parentesco</label><input id="c' + i + 'r" data-c="' + i + '" data-k="relacion" list="parentescos" autocomplete="off" placeholder="' + (pr ? 'Ej. Hija' : 'Parentesco') + '"></div>' +
+          '<div class="campo"><label for="c' + i + 't">Teléfono</label><input id="c' + i + 't" data-c="' + i + '" data-k="tel" type="tel" inputmode="tel" autocomplete="off" placeholder="' + (pr ? 'Ej. 33 1234 5678' : 'Teléfono') + '"></div>' +
+          '</div></div>';
+      }
+      $('contactos').innerHTML = h;
+    }
+
+    function llenarFormulario() {
+      var p = personas[actual];
+      document.querySelectorAll('[data-campo]').forEach(function (el) {
+        var v = p[el.getAttribute('data-campo')] || '';
+        if (el.type === 'radio') el.checked = (el.value === v);
+        else el.value = v;
+      });
+      document.querySelectorAll('[data-c]').forEach(function (el) {
+        el.value = p.contactos[+el.getAttribute('data-c')][el.getAttribute('data-k')] || '';
+      });
+      var extra = ['medico', 'medicoTel', 'seguro', 'direccion', 'notas'].some(function (k) { return F.limpiar(p[k]); });
+      if (extra) $('masDatos').open = true;
+      pintarEdad();
+    }
+
+    function iniciales(nombre) {
+      var partes = F.limpiar(nombre).split(/\s+/).filter(Boolean);
+      return ((partes[0] || '?').charAt(0) + (partes[1] || '').charAt(0)).toUpperCase();
+    }
+
+    function pintarLista() {
+      $('lista').innerHTML = personas.map(function (p, i) {
+        var nom = F.limpiar(p.nombre).split(/\s+/).slice(0, 2).join(' ');
+        return '<button class="chip' + (i === actual ? ' activa' : '') + '" data-i="' + i + '"' +
+          (i === actual ? ' aria-current="true"' : '') + '><span class="ini">' + esc(iniciales(p.nombre)) + '</span>' +
+          esc(nom || 'Sin nombre') + '</button>';
+      }).join('');
+      $('borrar').disabled = personas.length < 2;
+    }
+
+    function pintarEdad() {
+      var e = F.edad(personas[actual].nacimiento);
+      $('edad').textContent = e != null ? e + ' años' : '';
+    }
+
+    function pintarProgreso() {
+      var p = personas[actual];
+      var conTel = F.contactosValidos(p).some(function (c) { return F.telLimpio(c.tel); });
+      var pasos = [
+        ['el nombre', !!F.limpiar(p.nombre), true],
+        ['un contacto con teléfono', conTel, true],
+        ['el tipo de sangre', !!F.limpiar(p.sangre), false],
+        ['las alergias', !!F.limpiar(p.alergias), false],
+        ['las enfermedades', !!F.limpiar(p.enfermedades), false],
+        ['los medicamentos', !!F.limpiar(p.medicamentos), false]
+      ];
+      var hechos = pasos.filter(function (s) { return s[1]; }).length;
+      var pct = Math.round(hechos / pasos.length * 100);
+      var listo = pasos[0][1] && pasos[1][1];
+      $('pRelleno').style.width = pct + '%';
+      $('pRelleno').classList.toggle('listo', listo);
+      $('pTexto').textContent = listo ? (pct === 100 ? '✅ Completo' : '✅ Listo para imprimir') : pct + '%';
+      var faltaReq = pasos.filter(function (s) { return s[2] && !s[1]; }).map(function (s) { return s[0]; });
+      var faltaOpc = pasos.filter(function (s) { return !s[2] && !s[1]; }).map(function (s) { return s[0]; });
+      $('pPendientes').innerHTML = faltaReq.length
+        ? 'Para imprimir falta: <b>' + faltaReq.join(' y ') + '</b>.'
+        : (faltaOpc.length ? 'Recomendado agregar: ' + faltaOpc.join(', ') + '.' : 'Todos los datos importantes están completos.');
+    }
+
+    /* ---------------- Vista previa ---------------- */
+
+    var ultimo = null;
+    function pintarVista() {
+      var p = personas[actual];
+      var q = qrsDe(p);
+      ultimo = q;
+      var av = [];
+      var b = baseUrl();
+
+      if (q.error) {
+        av.push('<div class="aviso mal">' + q.error + '</div>');
+        $('vTarjeta').innerHTML = $('vCalco').innerHTML = '';
+        $('avisos').innerHTML = av.join('');
+        $('escaneo').textContent = '';
+        return;
+      }
+      if (!b) {
+        av.push('<div class="aviso">Por ahora solo se crea el QR <b>sin internet</b>. Para agregar el QR de la <b>ficha web</b>, ' +
+          'publica la página gratis y pega la dirección en <a href="#cardWeb" id="irWeb">Ficha web</a>.</div>');
+      }
+
+      // Facilidad de escaneo: se mide con el QR más apretado de lo que se va a imprimir.
+      var medidas = [];
+      if (opciones.tarjeta === '1') {
+        if (q.web) { medidas.push(mmPorModulo(q.web, 37)); medidas.push(mmPorModulo(q.texto, 33)); }
+        else medidas.push(mmPorModulo(q.texto, 37));
+      }
+      var tam = +opciones.calcoTam;
+      if (+opciones.calcoN > 0) medidas.push(mmPorModulo(qrCalco(q), tam * 0.66));
+      var peor = medidas.length ? Math.min.apply(null, medidas) : 1;
+      var es = $('escaneo');
+      if (peor >= 0.46) { es.className = 'escaneo bien'; es.textContent = '● Fácil de escanear'; }
+      else if (peor >= 0.38) { es.className = 'escaneo regular'; es.textContent = '● Se escanea bien'; }
+      else {
+        es.className = 'escaneo mal'; es.textContent = '● Difícil de escanear';
+        av.push('<div class="aviso mal">El QR tiene mucho texto y podría costar trabajo escanearlo. Acorta los textos o elige una calcomanía más grande.</div>');
+      }
+
+      $('avisos').innerHTML = av.join('');
+      $('vTarjeta').innerHTML = htmlTarjeta(p, q);
+      $('vCalco').innerHTML = htmlCalco(p, qrCalco(q), tam);
+      ajustarEscala();
+
+      $('probar').href = q.url || ('ver.html#' + F.codificar(p));
+      $('pngWeb').disabled = !q.web;
+    }
+
+    // Reduce la tarjeta si no cabe en la columna (solo en pantalla, no al imprimir).
+    function ajustarEscala() {
+      var caja = $('vistaCaja'), par = $('vTarjeta').firstElementChild;
+      if (!par) return;
+      $('vTarjeta').style.zoom = 1; $('vCalco').style.zoom = 1;
+      var disponible = caja.clientWidth - 32, natural = par.offsetWidth;
+      var z = natural > disponible ? Math.max(0.5, disponible / natural) : 1;
+      $('vTarjeta').style.zoom = z; $('vCalco').style.zoom = z;
+      $('tamano').textContent = z < 1 ? '(reducida al ' + Math.round(z * 100) + '%)' : '(tamaño real)';
+    }
+    if (window.ResizeObserver) new ResizeObserver(ajustarEscala).observe($('vistaCaja'));
+    else window.addEventListener('resize', ajustarEscala);
+
+    function pintarBaseEstado() {
+      var manual = F.limpiar($('baseUrl').value), auto = baseAuto();
+      var el = $('baseEstado');
+      el.className = 'estado-web' + (manual || auto ? ' ok' : '');
+      if (manual) el.innerHTML = '✓ Los QR web abrirán: <b>' + esc(baseUrl()) + '</b>';
+      else if (auto) el.innerHTML = '✓ Detectada automáticamente: <b>' + esc(auto) + '</b>';
+      else el.innerHTML = 'Aún no está publicada. Déjalo vacío si solo quieres el QR sin internet.';
+    }
+
+    /* ---------------- Impresión ---------------- */
+
+    function htmlPersona(p) {
+      var q = qrsDe(p);
+      if (q.error) return '<div class="h-persona"><p class="h-titulo">' + esc(p.nombre) + ': ' + q.error + '</p></div>';
+      var h = '<div class="h-persona"><p class="h-titulo">' + esc(p.nombre || '(Sin nombre)') + ' — recorta por la línea punteada</p>';
+      if (opciones.tarjeta === '1') h += htmlTarjeta(p, q);
+      var n = +opciones.calcoN;
+      if (n) {
+        h += '<div class="h-calcos">';
+        for (var i = 0; i < n; i++) h += htmlCalco(p, qrCalco(q), +opciones.calcoTam);
+        h += '</div>';
+      }
+      return h + '</div>';
+    }
+
+    function imprimir(lista) {
+      $('hoja').innerHTML = lista.map(htmlPersona).join('');
+      setTimeout(function () { window.print(); }, 50);
+    }
+
+    /* ---------------- Imagen PNG ---------------- */
+
+    function descargarPNG(qr, archivo, linea2) {
+      var n = qr.getModuleCount(), m = 12, borde = 4, lado = (n + borde * 2) * m, cab = 110;
+      var cv = document.createElement('canvas');
+      cv.width = lado; cv.height = lado + cab;
+      var x = cv.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
+      x.fillStyle = '#c62828'; x.fillRect(0, 0, lado, cab);
+      x.fillStyle = '#fff'; x.textAlign = 'center';
+      x.font = 'bold 40px Arial, sans-serif'; x.fillText('EMERGENCIA MÉDICA', lado / 2, 50, lado - 20);
+      x.font = '28px Arial, sans-serif'; x.fillText(linea2, lado / 2, 92, lado - 20);
+      x.fillStyle = '#000';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+        if (qr.isDark(r, c)) x.fillRect((c + borde) * m, cab + (r + borde) * m, m, m);
+      }
+      cv.toBlob(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = archivo;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      });
+    }
+
+    function nombreArchivo(sufijo) {
+      var n = F.limpiar(personas[actual].nombre).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '') || 'persona';
+      return 'QR-emergencia-' + n + '-' + sufijo + '.png';
+    }
+
+    /* ---------------- Eventos ---------------- */
+
+    var timer;
+    function alCambiar() {
+      guardar();
+      pintarEdad();
+      pintarProgreso();
+      clearTimeout(timer);
+      timer = setTimeout(function () { pintarLista(); pintarVista(); }, 150);
+    }
+
+    function alEditar(ev) {
+      var el = ev.target, p = personas[actual];
+      if (el.hasAttribute('data-campo')) {
+        if (el.type === 'radio' && !el.checked) return;
+        p[el.getAttribute('data-campo')] = el.value;
+      } else if (el.hasAttribute('data-c')) {
+        p.contactos[+el.getAttribute('data-c')][el.getAttribute('data-k')] = el.value;
+      } else return;
+      alCambiar();
+    }
+    $('formulario').addEventListener('input', alEditar);
+    $('formulario').addEventListener('change', function (ev) { if (ev.target.type === 'radio') alEditar(ev); });
+
+    // Botones rápidos (Ninguna conocida, Diabetes, ...)
+    $('formulario').addEventListener('click', function (ev) {
+      var b = ev.target.closest('.rapido');
+      if (!b) return;
+      var campo = b.getAttribute('data-rellenar') || b.getAttribute('data-agregar');
+      var valor = b.getAttribute('data-valor');
+      var el = document.querySelector('[data-campo="' + campo + '"]');
+      var actualTxt = F.limpiar(el.value);
+      if (b.hasAttribute('data-rellenar') || !actualTxt || /^ninguna/i.test(actualTxt)) el.value = valor;
+      else if (actualTxt.toLowerCase().indexOf(valor.toLowerCase()) === -1) el.value = actualTxt + ', ' + valor;
+      personas[actual][campo] = el.value;
+      alCambiar();
+    });
+
+    $('lista').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-i]');
+      if (!b) return;
+      actual = +b.getAttribute('data-i');
+      llenarFormulario(); pintarLista(); pintarProgreso(); pintarVista();
+    });
+
+    $('agregar').addEventListener('click', function () {
+      personas.push(nuevaPersona());
+      actual = personas.length - 1;
+      guardar(); llenarFormulario(); pintarLista(); pintarProgreso(); pintarVista();
+      $('f-nombre').focus();
+    });
+
+    $('borrar').addEventListener('click', function () {
+      if (personas.length < 2) return;
+      var p = personas[actual];
+      if (!confirm('¿Eliminar a "' + (p.nombre || 'Sin nombre') + '"? Esta acción no se puede deshacer.')) return;
+      personas.splice(actual, 1);
+      actual = Math.max(0, actual - 1);
+      guardar(); llenarFormulario(); pintarLista(); pintarProgreso(); pintarVista();
+    });
+
+    $('baseUrl').value = localStorage.getItem(LS_B) || '';
+    if (!$('baseUrl').value && !baseAuto()) $('cardWeb').open = true;
+    $('baseUrl').addEventListener('input', function () {
+      try { localStorage.setItem(LS_B, $('baseUrl').value.trim()); } catch (e) {}
+      pintarBaseEstado(); pintarVista();
+    });
+    document.addEventListener('click', function (ev) {
+      if (ev.target.id === 'irWeb') { ev.preventDefault(); $('cardWeb').open = true; $('baseUrl').focus(); }
+    });
+
+    ['calcoN', 'calcoTam', 'calcoQR', 'tarjeta'].forEach(function (k) {
+      var el = $('o-' + k);
+      el.value = opciones[k];
+      el.addEventListener('change', function () {
+        opciones[k] = el.value;
+        try { localStorage.setItem(LS_O, JSON.stringify(opciones)); } catch (e) {}
+        pintarVista();
+      });
+    });
+
+    $('imprimir').addEventListener('click', function () { imprimir([personas[actual]]); });
+    $('imprimirTodas').addEventListener('click', function () { imprimir(personas); });
+
+    $('pngWeb').addEventListener('click', function () {
+      if (ultimo && ultimo.web) descargarPNG(ultimo.web, nombreArchivo('web'), 'Escanéame · ' + F.limpiar(personas[actual].nombre));
+    });
+    $('pngTexto').addEventListener('click', function () {
+      if (ultimo && ultimo.texto) descargarPNG(ultimo.texto, nombreArchivo('sin-internet'), 'Escanéame · ' + F.limpiar(personas[actual].nombre));
+    });
+
+    $('exportar').addEventListener('click', function () {
+      var datos = JSON.stringify({ app: 'qradulto', version: 1, baseUrl: $('baseUrl').value.trim(), personas: personas }, null, 2);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([datos], { type: 'application/json' }));
+      a.download = 'respaldo-qr-emergencia.json';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    $('importarBtn').addEventListener('click', function () { $('importar').click(); });
+    $('importar').addEventListener('change', function () {
+      var f = this.files[0];
+      if (!f) return;
+      var lector = new FileReader();
+      lector.onload = function () {
+        try {
+          var d = JSON.parse(lector.result);
+          if (!d || !Array.isArray(d.personas) || !d.personas.length) throw new Error();
+          if (!confirm('Se reemplazarán los datos actuales con los del respaldo (' + d.personas.length + ' persona(s)). ¿Continuar?')) return;
+          personas = d.personas; personas.forEach(normalizar); actual = 0;
+          if (d.baseUrl && !$('baseUrl').value.trim()) { $('baseUrl').value = d.baseUrl; localStorage.setItem(LS_B, d.baseUrl); }
+          guardar(); llenarFormulario(); pintarLista(); pintarBaseEstado(); pintarProgreso(); pintarVista();
+        } catch (e) { alert('Ese archivo no es un respaldo válido.'); }
+      };
+      lector.readAsText(f);
+      this.value = '';
+    });
+
+    /* ---------------- Inicio ---------------- */
+    pintarContactos();
+    llenarFormulario();
+    pintarLista();
+    pintarBaseEstado();
+    pintarProgreso();
+    pintarVista();
+  })();
+  </script>
+</body>
+</html>
