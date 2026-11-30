@@ -34,11 +34,11 @@
 
     /* ---------- Distribución ---------- */
     .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 14px 24px 32px; align-items: start; max-width: 1500px; }
-    .col-vista { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: thin; padding-bottom: 2px; }
+    .col-vista { position: sticky; top: 14px; }
     @media (max-width: 1000px) {
       .app { grid-template-columns: 1fr; padding: 14px; }
       .personas { padding: 14px 14px 0; }
-      .col-vista { position: static; max-height: none; overflow: visible; }
+      .col-vista { position: static; }
     }
 
     .card { background: #fff; border-radius: var(--radio); padding: 20px 22px; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 1px 8px rgba(0,0,0,.04); border: 1px solid #eceef1; margin-bottom: 16px; }
@@ -75,10 +75,10 @@
     .etq-edad:empty { display: none; }
 
     /* Tipo de sangre en botones */
-    .sangres { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sangres { display: flex; flex-wrap: wrap; gap: 6px; }
     .sangres label { margin: 0; }
     .sangres input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; min-height: 0; }
-    .sangres span { display: grid; place-items: center; min-width: 54px; height: 44px; padding: 0 12px; border: 1.5px solid var(--borde); border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; background: #fff; transition: all .15s; }
+    .sangres span { display: grid; place-items: center; min-width: 48px; height: 42px; padding: 0 10px; border: 1.5px solid var(--borde); border-radius: 10px; font-weight: 700; font-size: 14.5px; cursor: pointer; background: #fff; transition: all .15s; }
     .sangres span:hover { border-color: #c4c8ce; }
     .sangres input:checked + span { background: var(--rojo); border-color: var(--rojo); color: #fff; }
     .sangres input:focus-visible + span { box-shadow: 0 0 0 3px rgba(26,115,232,.3); }
@@ -121,8 +121,8 @@
     .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
     /* ---------- Vista previa ---------- */
-    .aviso { display: flex; gap: 10px; background: #fff8e1; border: 1px solid #ffe08a; padding: 11px 13px; border-radius: 10px; font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
-    .aviso::before { content: "ℹ️"; }
+    .aviso { position: relative; background: #fff8e1; border: 1px solid #ffe08a; padding: 11px 13px 11px 38px; border-radius: 10px; font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
+    .aviso::before { content: "ℹ️"; position: absolute; left: 12px; top: 11px; }
     .aviso.mal { background: var(--rojo-claro); border-color: var(--rojo-borde); }
     .aviso.mal::before { content: "⚠️"; }
     .vista { background: repeating-linear-gradient(45deg, #eef0f3, #eef0f3 10px, #e9ebee 10px, #e9ebee 20px); border-radius: 12px; padding: 16px; overflow: hidden; }
@@ -141,34 +141,58 @@
 
     /* ============ Piezas imprimibles (en mm, tamaño real) ============ */
     .imp, .imp *, .vista, .vista * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .par { display: inline-flex; background: #fff; }
-    .tarjeta { width: 85.6mm; height: 54mm; border: 0.3mm dashed #888; position: relative; overflow: hidden; background: #fff; font-family: Arial, Helvetica, sans-serif; color: #000; line-height: normal; }
-    .tarjeta + .tarjeta { border-left: 0.3mm dashed #bbb; }
-    .t-banda { background: #c62828; color: #fff; height: 8.5mm; display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.05; }
-    .t-banda b { font-size: 4.1mm; letter-spacing: 0.25mm; }
-    .t-banda span { font-size: 2.3mm; }
-    .t-cuerpo { display: flex; gap: 2mm; padding: 1.2mm 2mm 0 1.5mm; }
-    .t-cuerpo figure, .r-cuerpo figure { margin: 0; text-align: center; flex: none; }
-    .t-cuerpo svg { width: 37mm; height: 37mm; display: block; }
-    .t-cuerpo figcaption, .r-cuerpo figcaption { font-size: 2.3mm; line-height: 1.1; margin-top: -0.4mm; }
-    .t-info { flex: 1; min-width: 0; font-size: 2.5mm; line-height: 1.25; padding-top: 0.6mm; }
-    .t-info p, .r-info p { margin: 0 0 0.8mm; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-    .t-info .nom { font-size: 3.3mm; font-weight: 700; line-height: 1.15; margin-bottom: 1.2mm; }
-    .t-info .alerg, .r-info .alerg { color: #b00020; font-weight: 700; }
-    .t-llamar { background: #fdecea; border-left: 0.8mm solid #c62828; padding: 0.8mm 1.2mm; font-size: 2.4mm; line-height: 1.25; margin-top: 1.2mm; }
-    .t-llamar b { display: block; font-size: 2.9mm; }
-    .reverso { padding: 1.8mm 2.4mm; }
-    .reverso h4 { margin: 0 0 1.2mm; font-size: 3mm; color: #c62828; border-bottom: 0.3mm solid #c62828; padding-bottom: 0.5mm; }
-    .r-cuerpo { display: flex; gap: 2mm; }
-    .r-cuerpo svg { width: 33mm; height: 33mm; display: block; }
-    .r-info { flex: 1; min-width: 0; font-size: 2.3mm; line-height: 1.22; max-height: 44mm; overflow: hidden; }
-    .reverso .doblar { position: absolute; bottom: 0.8mm; right: 2mm; font-size: 1.8mm; color: #999; background: #fff; }
+    .par { display: inline-flex; background: #fff; border-radius: 2mm; }
+    .tarjeta { width: 85.6mm; height: 54mm; border: 0.35mm dashed #64748b; position: relative; overflow: hidden; background: #fff; font-family: Arial, Helvetica, sans-serif; color: #111827; line-height: normal; }
+    .tarjeta + .tarjeta { border-left: 0.35mm dashed #94a3b8; }
 
-    .calco { width: var(--s); height: var(--s); border: 0.6mm solid #c62828; border-radius: calc(var(--s) * 0.08); background: #fff; display: inline-flex; flex-direction: column; align-items: center; overflow: hidden; font-family: Arial, Helvetica, sans-serif; color: #000; vertical-align: top; line-height: normal; }
-    .c-banda { width: 100%; background: #c62828; color: #fff; text-align: center; font-weight: 700; font-size: calc(var(--s) * 0.085); line-height: 1; padding: calc(var(--s) * 0.035) 0 calc(var(--s) * 0.03); letter-spacing: 0.1mm; }
-    .calco svg { width: calc(var(--s) * 0.66); height: calc(var(--s) * 0.66); display: block; margin-top: calc(var(--s) * 0.01); }
-    .c-pie { font-size: calc(var(--s) * 0.068); font-weight: 700; text-align: center; line-height: 1.05; padding: 0 1mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .c-pie span { font-weight: 400; }
+    /* Frente de tarjeta */
+    .t-banda { background: linear-gradient(135deg, #b71c1c, #d32f2f); color: #fff; height: 9.2mm; padding: 0 2.5mm; display: flex; align-items: center; gap: 2mm; border-bottom: 0.5mm solid #8e0000; }
+    .t-cruz { width: 5.8mm; height: 5.8mm; border-radius: 50%; background: #fff; color: #c62828; display: grid; place-items: center; font-weight: 900; font-size: 4.2mm; line-height: 1; flex: none; box-shadow: 0 0.3mm 0.8mm rgba(0,0,0,.2); }
+    .t-tit { display: flex; flex-direction: column; line-height: 1.05; }
+    .t-tit b { font-size: 3.7mm; letter-spacing: 0.2mm; }
+    .t-tit span { font-size: 2.15mm; opacity: .95; }
+    .t-chip-cab { margin-left: auto; background: rgba(255,255,255,.18); border: 0.25mm solid rgba(255,255,255,.45); padding: 0.6mm 1.6mm; border-radius: 99mm; font-size: 2mm; font-weight: 700; letter-spacing: 0.15mm; white-space: nowrap; }
+
+    .t-cuerpo { display: flex; gap: 2.2mm; padding: 1.4mm 2.2mm 1.2mm 2mm; align-items: flex-start; }
+    .qr-marco { margin: 0; flex: none; background: #fff; border: 0.45mm solid #c62828; border-radius: 2mm; padding: 0.7mm 0.7mm 0; box-shadow: 0 0.4mm 1.2mm rgba(198,40,40,.12); overflow: hidden; text-align: center; }
+    .qr-marco svg { width: 35.2mm; height: 35.2mm; display: block; }
+    .qr-etq { background: #c62828; color: #fff; font-size: 2.05mm; font-weight: 700; letter-spacing: 0.15mm; padding: 0.65mm 1mm; margin: 0.4mm -0.7mm 0; text-transform: uppercase; }
+    .qr-marco.osc { border-color: #1e293b; box-shadow: none; }
+    .qr-marco.osc svg { width: 31.8mm; height: 31.8mm; }
+    .qr-marco.osc .qr-etq { background: #1e293b; }
+
+    .t-info { flex: 1; min-width: 0; font-size: 2.45mm; line-height: 1.22; display: flex; flex-direction: column; gap: 1mm; padding-top: 0.2mm; }
+    .t-info .nom { font-size: 3.35mm; font-weight: 800; line-height: 1.12; margin: 0; color: #0f172a; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .t-pills { display: flex; flex-wrap: wrap; gap: 1mm; }
+    .t-pill { display: inline-block; font-size: 2.15mm; font-weight: 700; padding: 0.4mm 1.5mm; border-radius: 1mm; background: #f1f5f9; color: #334155; border: 0.25mm solid #cbd5e1; }
+    .t-pill.sangre { background: #c62828; color: #fff; border-color: #c62828; font-size: 2.35mm; }
+    .t-alerg { background: #fff5f5; border: 0.3mm solid #feb2b2; border-left: 0.9mm solid #c62828; border-radius: 1.2mm; padding: 0.7mm 1.2mm; font-size: 2.25mm; line-height: 1.18; color: #7f1d1d; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .t-alerg b { color: #b91c1c; text-transform: uppercase; font-size: 2.05mm; letter-spacing: 0.1mm; }
+    .t-llamar { background: #f0fdf4; border: 0.35mm solid #86efac; border-left: 1mm solid #16a34a; border-radius: 1.3mm; padding: 0.9mm 1.3mm; font-size: 2.25mm; line-height: 1.2; color: #14532d; margin-top: auto; }
+    .t-llamar .etq-ll { font-size: 1.95mm; font-weight: 800; text-transform: uppercase; color: #15803d; letter-spacing: 0.1mm; display: block; }
+    .t-llamar .tel-ll { display: block; font-size: 3.1mm; font-weight: 900; color: #052e16; letter-spacing: 0.1mm; margin-top: 0.2mm; }
+
+    /* Reverso de tarjeta */
+    .reverso { padding: 0; display: flex; flex-direction: column; }
+    .r-banda { background: #1e293b; color: #fff; height: 6.4mm; padding: 0 2.5mm; display: flex; align-items: center; justify-content: space-between; font-size: 2.4mm; font-weight: 700; letter-spacing: 0.15mm; border-bottom: 0.45mm solid #c62828; }
+    .r-banda span { font-size: 2mm; font-weight: 400; opacity: .85; }
+    .r-cuerpo { display: flex; gap: 2.2mm; padding: 1.4mm 2.2mm 1.2mm 2mm; align-items: flex-start; flex: 1; }
+    .r-info { flex: 1; min-width: 0; font-size: 2.28mm; line-height: 1.24; max-height: 43.5mm; overflow: hidden; }
+    .r-info p { margin: 0 0 0.85mm; padding-bottom: 0.65mm; border-bottom: 0.2mm solid #e2e8f0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .r-info p:last-child { border-bottom: 0; }
+    .r-info b { color: #1e293b; }
+    .r-info .alerg { color: #b00020; font-weight: 700; }
+    .r-vacio { color: #94a3b8; font-style: italic; font-size: 2.2mm; padding-top: 2mm; }
+    .reverso .doblar { position: absolute; bottom: 0.7mm; right: 2mm; font-size: 1.75mm; color: #94a3b8; background: #fff; padding: 0 0.5mm; }
+
+    /* Calcomanía */
+    .calco { width: var(--s); height: var(--s); border: 0.75mm solid #c62828; border-radius: calc(var(--s) * 0.09); background: #fff; display: inline-flex; flex-direction: column; align-items: center; justify-content: space-between; overflow: hidden; font-family: Arial, Helvetica, sans-serif; color: #111827; vertical-align: top; line-height: normal; box-shadow: inset 0 0 0 0.35mm #fdecea; }
+    .c-banda { width: 100%; background: linear-gradient(135deg, #b71c1c, #d32f2f); color: #fff; text-align: center; font-weight: 800; font-size: calc(var(--s) * 0.078); line-height: 1.05; padding: calc(var(--s) * 0.032) 1mm calc(var(--s) * 0.026); letter-spacing: 0.12mm; border-bottom: 0.35mm solid #8e0000; }
+    .c-banda small { display: block; font-size: calc(var(--s) * 0.043); font-weight: 600; opacity: .92; margin-top: 0.3mm; letter-spacing: 0.15mm; }
+    .c-qr { background: #fff; border: 0.35mm solid #fecaca; border-radius: calc(var(--s) * 0.04); padding: calc(var(--s) * 0.012); display: flex; }
+    .calco svg { width: calc(var(--s) * 0.58); height: calc(var(--s) * 0.58); display: block; }
+    .c-pie { width: 100%; background: #1e293b; color: #fff; font-size: calc(var(--s) * 0.064); font-weight: 800; text-align: center; line-height: 1.1; padding: calc(var(--s) * 0.025) 1.2mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-pie span { color: #fde047; }
 
     #hoja { display: none; }
     .h-persona { break-inside: avoid; page-break-inside: avoid; margin-bottom: 8mm; }
@@ -383,7 +407,8 @@
             <label for="o-calcoQR">QR de la calcomanía</label>
             <select id="o-calcoQR">
               <option value="web">Ficha web (recomendado)</option>
-              <option value="texto">Sin internet</option>
+              <option value="texto">Sin internet (solo texto)</option>
+              <option value="ambos">Ambas (mitad web + mitad texto)</option>
             </select>
           </div>
         </div>
@@ -479,22 +504,32 @@
       return qr;
     }
 
-    function svgQR(qr, borde) {
+    function esOjo(r, c, n) {
+      return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+    }
+
+    function svgQR(qr, borde, colorOjo) {
       borde = borde == null ? 2 : borde;
-      var n = qr.getModuleCount(), t = n + borde * 2, d = '';
+      colorOjo = colorOjo || '#8e0000';
+      var n = qr.getModuleCount(), t = n + borde * 2, d = '', dAnillo = '', dCentro = '';
       for (var r = 0; r < n; r++) {
         var c = 0;
         while (c < n) {
-          if (qr.isDark(r, c)) {
+          if (!esOjo(r, c, n) && qr.isDark(r, c)) {
             var ini = c;
-            while (c < n && qr.isDark(r, c)) c++;
+            while (c < n && !esOjo(r, c, n) && qr.isDark(r, c)) c++;
             d += 'M' + (ini + borde) + ' ' + (r + borde) + 'h' + (c - ini) + 'v1h-' + (c - ini) + 'z';
           } else c++;
         }
       }
+      [[0, 0], [n - 7, 0], [0, n - 7]].forEach(function (xy) {
+        var x = xy[0] + borde, y = xy[1] + borde;
+        dAnillo += 'M' + x + ' ' + y + 'h7v7h-7zM' + (x + 1) + ' ' + (y + 1) + 'v5h5v-5z';
+        dCentro += 'M' + (x + 2) + ' ' + (y + 2) + 'h3v3h-3z';
+      });
       return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + t + ' ' + t +
         '" shape-rendering="crispEdges" role="img" aria-label="Código QR"><rect width="' + t + '" height="' + t +
-        '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+        '" fill="#fff"/><path d="' + d + dAnillo + '" fill="#0f172a"/><path d="' + dCentro + '" fill="' + colorOjo + '"/></svg>';
     }
 
     function qrsDe(p) {
@@ -515,47 +550,74 @@
     // Reverso: QR "sin internet" + resto de la información impresa.
     function htmlTarjeta(p, q) {
       var cs = F.contactosValidos(p);
+      var e = F.edad(p.nacimiento);
       function lin(etq, v, cls) {
         v = F.limpiar(v);
         return v ? '<p' + (cls ? ' class="' + cls + '"' : '') + '><b>' + etq + ':</b> ' + esc(v) + '</p>' : '';
       }
 
       var principal = q.web || q.texto;
-      var frente = '<div class="tarjeta"><div class="t-banda"><b>EMERGENCIA MÉDICA</b><span>Escanea el código con la cámara del celular</span></div>' +
-        '<div class="t-cuerpo"><figure>' + svgQR(principal) + '<figcaption>' +
-        (q.web ? '<b>Escanéame:</b> ficha completa' : '<b>Escanéame</b>') + '</figcaption></figure>' +
-        '<div class="t-info"><p class="nom">' + esc(p.nombre || 'Nombre de la persona') + '</p>' +
-        lin('Sangre', p.sangre) + lin('Alergias', p.alergias, 'alerg');
-      frente += cs.length
-        ? '<div class="t-llamar">&#128222; Llamar a ' + esc(F.nombreContacto(cs[0])) + '<b>' + esc(F.limpiar(cs[0].tel)) + '</b></div>'
-        : '<div class="t-llamar">Agrega un contacto de emergencia</div>';
-      frente += '</div></div></div>';
+      var pills = [];
+      if (p.sangre) pills.push('<span class="t-pill sangre">Sangre: ' + esc(p.sangre) + '</span>');
+      if (e != null) pills.push('<span class="t-pill">' + e + ' años</span>');
 
-      var e = F.edad(p.nacimiento);
+      var frente = '<div class="tarjeta">' +
+        '<div class="t-banda"><div class="t-cruz">&#10010;</div>' +
+          '<div class="t-tit"><b>EMERGENCIA MÉDICA</b><span>Escanea el código QR con la cámara del celular</span></div>' +
+          '<span class="t-chip-cab">SOS</span></div>' +
+        '<div class="t-cuerpo">' +
+          '<figure class="qr-marco">' + svgQR(principal, 2, '#b71c1c') +
+            '<figcaption class="qr-etq">' + (q.web ? '&#128241; Ficha médica web' : '&#128241; Escanéame') + '</figcaption></figure>' +
+          '<div class="t-info">' +
+            '<p class="nom">' + esc(p.nombre || 'Nombre de la persona') + '</p>' +
+            (pills.length ? '<div class="t-pills">' + pills.join('') + '</div>' : '') +
+            (F.limpiar(p.alergias) ? '<div class="t-alerg"><b>&#9888; Alergias:</b> ' + esc(p.alergias) + '</div>' : '') +
+            (cs.length
+              ? '<div class="t-llamar"><span class="etq-ll">&#128222; En emergencia llamar a:</span>' +
+                esc(F.nombreContacto(cs[0])) + '<span class="tel-ll">' + esc(F.limpiar(cs[0].tel)) + '</span></div>'
+              : '<div class="t-llamar"><span class="etq-ll">&#128222; Contacto de emergencia</span>Agrega un teléfono en el paso 2</div>') +
+          '</div></div></div>';
+
       var info = lin('Enfermedades', p.enfermedades) + lin('Medicamentos', p.medicamentos);
-      cs.slice(1).forEach(function (c) { info += lin('Otro contacto', F.nombreContacto(c) + ' ' + F.limpiar(c.tel)); });
-      info += lin('Médico', [F.limpiar(p.medico), F.limpiar(p.medicoTel)].join(' ')) +
+      cs.slice(1).forEach(function (c) { info += lin('Otro contacto', F.nombreContacto(c) + ' · ' + F.limpiar(c.tel)); });
+      info += lin('Médico', [F.limpiar(p.medico), F.limpiar(p.medicoTel)].filter(Boolean).join(' · ')) +
         lin('Seguro', p.seguro) +
-        lin('Nacimiento', F.fechaBonita(p.nacimiento) + (e != null ? ' (' + e + ' años)' : '')) +
+        lin('Nacimiento', F.fechaBonita(p.nacimiento)) +
         lin('Domicilio', p.direccion) + lin('Notas', p.notas);
       if (!q.web) info = lin('Sangre', p.sangre) + lin('Alergias', p.alergias, 'alerg') + info;
+      if (!info) info = '<div class="r-vacio">Aquí aparecerán las enfermedades, medicamentos, seguro médico y notas adicionales.</div>';
 
-      var rev = '<div class="tarjeta reverso"><h4>Información médica</h4><div class="r-cuerpo">';
-      if (q.web) rev += '<figure>' + svgQR(q.texto) + '<figcaption><b>Sin internet</b><br>(solo texto)</figcaption></figure>';
+      var rev = '<div class="tarjeta reverso">' +
+        '<div class="r-banda"><b>&#10010; INFORMACIÓN MÉDICA</b><span>' + (q.web ? 'Respaldo sin internet' : 'Reverso') + '</span></div>' +
+        '<div class="r-cuerpo">';
+      if (q.web) {
+        rev += '<figure class="qr-marco osc">' + svgQR(q.texto, 2, '#1e293b') +
+          '<figcaption class="qr-etq">Sin internet (texto)</figcaption></figure>';
+      }
       rev += '<div class="r-info">' + info + '</div></div><span class="doblar">Doblar aquí &#8592;</span></div>';
 
       return '<div class="par">' + frente + rev + '</div>';
     }
 
-    function htmlCalco(p, qr, tam) {
+    function htmlCalco(p, qr, tam, subtitulo) {
       var c = F.contactosValidos(p)[0];
-      var pie = c ? 'Llamar: <span>' + esc(F.limpiar(c.tel)) + '</span>' : 'ESCANÉAME';
-      return '<div class="calco" style="--s:' + tam + 'mm"><div class="c-banda">EMERGENCIA MÉDICA</div>' +
-        svgQR(qr) + '<div class="c-pie">' + pie + '</div></div>';
+      var pie = c ? '&#128222; <span>' + esc(F.limpiar(c.tel)) + '</span>' : 'ESCANÉAME';
+      var sub = subtitulo || 'ESCANEA EL QR';
+      return '<div class="calco" style="--s:' + tam + 'mm">' +
+        '<div class="c-banda">&#10010; EMERGENCIA<small>' + esc(sub) + '</small></div>' +
+        '<div class="c-qr">' + svgQR(qr, 1, '#8e0000') + '</div>' +
+        '<div class="c-pie">' + pie + '</div></div>';
     }
 
-    function qrCalco(q) {
-      return (opciones.calcoQR === 'web' && q.web) ? q.web : q.texto;
+    function qrCalco(q, indice) {
+      if (opciones.calcoQR === 'ambos' && q.web) {
+        var esTexto = (indice % 2 === 1);
+        return { qr: esTexto ? q.texto : q.web, sub: esTexto ? 'QR SIN INTERNET' : 'QR FICHA WEB' };
+      }
+      if (opciones.calcoQR === 'web' && q.web) {
+        return { qr: q.web, sub: 'QR FICHA WEB' };
+      }
+      return { qr: q.texto, sub: 'QR SIN INTERNET' };
     }
 
     // tamaño de cada cuadrito del QR en mm; < 0.38 mm cuesta trabajo escanear
@@ -667,7 +729,10 @@
         else medidas.push(mmPorModulo(q.texto, 37));
       }
       var tam = +opciones.calcoTam;
-      if (+opciones.calcoN > 0) medidas.push(mmPorModulo(qrCalco(q), tam * 0.66));
+      if (+opciones.calcoN > 0) {
+        medidas.push(mmPorModulo(qrCalco(q, 0).qr, tam * 0.58));
+        if (opciones.calcoQR === 'ambos') medidas.push(mmPorModulo(qrCalco(q, 1).qr, tam * 0.58));
+      }
       var peor = medidas.length ? Math.min.apply(null, medidas) : 1;
       var es = $('escaneo');
       if (peor >= 0.46) { es.className = 'escaneo bien'; es.textContent = '● Fácil de escanear'; }
@@ -679,10 +744,16 @@
 
       $('avisos').innerHTML = av.join('');
       $('vTarjeta').innerHTML = htmlTarjeta(p, q);
-      $('vCalco').innerHTML = htmlCalco(p, qrCalco(q), tam);
+      var c0 = qrCalco(q, 0);
+      var htmlCalcosVista = htmlCalco(p, c0.qr, tam, c0.sub);
+      if (opciones.calcoQR === 'ambos' && q.web) {
+        var c1 = qrCalco(q, 1);
+        htmlCalcosVista += ' ' + htmlCalco(p, c1.qr, tam, c1.sub);
+      }
+      $('vCalco').innerHTML = htmlCalcosVista;
       ajustarEscala();
 
-      $('probar').href = q.url || ('ver.html#' + F.codificar(p));
+      $('probar').href = (location.protocol === 'file:' ? ('ver.html#' + F.codificar(p)) : q.url) || ('ver.html#' + F.codificar(p));
       $('pngWeb').disabled = !q.web;
     }
 
@@ -718,7 +789,10 @@
       var n = +opciones.calcoN;
       if (n) {
         h += '<div class="h-calcos">';
-        for (var i = 0; i < n; i++) h += htmlCalco(p, qrCalco(q), +opciones.calcoTam);
+        for (var i = 0; i < n; i++) {
+          var ci = qrCalco(q, i);
+          h += htmlCalco(p, ci.qr, +opciones.calcoTam, ci.sub);
+        }
         h += '</div>';
       }
       return h + '</div>';
@@ -731,20 +805,79 @@
 
     /* ---------------- Imagen PNG ---------------- */
 
-    function descargarPNG(qr, archivo, linea2) {
-      var n = qr.getModuleCount(), m = 12, borde = 4, lado = (n + borde * 2) * m, cab = 110;
+    function rectRedondo(x, px, py, w, h, r) {
+      x.beginPath();
+      x.moveTo(px + r, py);
+      x.arcTo(px + w, py, px + w, py + h, r);
+      x.arcTo(px + w, py + h, px, py + h, r);
+      x.arcTo(px, py + h, px, py, r);
+      x.arcTo(px, py, px + w, py, r);
+      x.closePath();
+    }
+
+    function descargarPNG(qr, archivo, subtitulo) {
+      var p = personas[actual], cs = F.contactosValidos(p);
+      var n = qr.getModuleCount(), m = 14, borde = 3, qrLado = (n + borde * 2) * m;
+      var pad = 36, ancho = qrLado + pad * 2, cab = 148, pie = 96, alto = cab + qrLado + pie;
       var cv = document.createElement('canvas');
-      cv.width = lado; cv.height = lado + cab;
+      cv.width = ancho; cv.height = alto;
       var x = cv.getContext('2d');
-      x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
-      x.fillStyle = '#c62828'; x.fillRect(0, 0, lado, cab);
-      x.fillStyle = '#fff'; x.textAlign = 'center';
-      x.font = 'bold 40px Arial, sans-serif'; x.fillText('EMERGENCIA MÉDICA', lado / 2, 50, lado - 20);
-      x.font = '28px Arial, sans-serif'; x.fillText(linea2, lado / 2, 92, lado - 20);
-      x.fillStyle = '#000';
+
+      // Fondo blanco con marco rojo redondeado
+      x.fillStyle = '#ffffff';
+      rectRedondo(x, 0, 0, ancho, alto, 32); x.fill();
+
+      // Encabezado rojo
+      x.fillStyle = '#c62828';
+      rectRedondo(x, 0, 0, ancho, cab, 32); x.fill();
+      x.fillRect(0, cab - 32, ancho, 32);
+
+      // Textos del encabezado
+      x.fillStyle = '#ffffff'; x.textAlign = 'center';
+      x.font = 'bold 42px Arial, sans-serif';
+      x.fillText('✚ EMERGENCIA MÉDICA', ancho / 2, 56, ancho - 40);
+      x.font = 'bold 30px Arial, sans-serif';
+      x.fillText(F.limpiar(p.nombre) || 'Escanea el código QR', ancho / 2, 98, ancho - 40);
+      x.font = '23px Arial, sans-serif';
+      x.fillStyle = '#fdecea';
+      x.fillText(subtitulo + (p.sangre ? '  ·  Sangre: ' + p.sangre : ''), ancho / 2, 132, ancho - 40);
+
+      // Módulos del QR
+      var ox = pad + borde * m, oy = cab + borde * m;
+      x.fillStyle = '#0f172a';
       for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
-        if (qr.isDark(r, c)) x.fillRect((c + borde) * m, cab + (r + borde) * m, m, m);
+        if (!esOjo(r, c, n) && qr.isDark(r, c)) {
+          x.fillRect(ox + c * m, oy + r * m, m, m);
+        }
       }
+      // Ojos redondeados del QR
+      [[0, 0], [n - 7, 0], [0, n - 7]].forEach(function (xy) {
+        var ex = ox + xy[0] * m, ey = oy + xy[1] * m;
+        x.strokeStyle = '#0f172a'; x.lineWidth = m;
+        rectRedondo(x, ex + m * 0.5, ey + m * 0.5, m * 6, m * 6, m * 1.3); x.stroke();
+        x.fillStyle = '#b71c1c';
+        rectRedondo(x, ex + m * 2, ey + m * 2, m * 3, m * 3, m * 0.75); x.fill();
+      });
+
+      // Barra inferior con teléfono de contacto
+      x.fillStyle = '#1e293b';
+      rectRedondo(x, 0, alto - pie, ancho, pie, 32); x.fill();
+      x.fillRect(0, alto - pie, ancho, 32);
+      x.textAlign = 'center';
+      if (cs.length) {
+        x.fillStyle = '#cbd5e1'; x.font = 'bold 21px Arial, sans-serif';
+        x.fillText('LLAMAR A ' + F.nombreContacto(cs[0]).toUpperCase(), ancho / 2, alto - pie + 34, ancho - 40);
+        x.fillStyle = '#fde047'; x.font = 'bold 36px Arial, sans-serif';
+        x.fillText('📞 ' + F.limpiar(cs[0].tel), ancho / 2, alto - pie + 76, ancho - 40);
+      } else {
+        x.fillStyle = '#ffffff'; x.font = 'bold 28px Arial, sans-serif';
+        x.fillText('ESCANEA CON LA CÁMARA DEL CELULAR', ancho / 2, alto - pie + 56, ancho - 40);
+      }
+
+      // Borde exterior rojo
+      x.strokeStyle = '#c62828'; x.lineWidth = 12;
+      rectRedondo(x, 6, 6, ancho - 12, alto - 12, 28); x.stroke();
+
       cv.toBlob(function (blob) {
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = archivo;
@@ -820,7 +953,7 @@
       guardar(); llenarFormulario(); pintarLista(); pintarProgreso(); pintarVista();
     });
 
-    $('baseUrl').value = localStorage.getItem(LS_B) || '';
+    $('baseUrl').value = localStorage.getItem(LS_B) || 'https://paquitoflores817-ship-it.github.io/qr-emergencia/ver.html';
     if (!$('baseUrl').value && !baseAuto()) $('cardWeb').open = true;
     $('baseUrl').addEventListener('input', function () {
       try { localStorage.setItem(LS_B, $('baseUrl').value.trim()); } catch (e) {}
@@ -844,10 +977,10 @@
     $('imprimirTodas').addEventListener('click', function () { imprimir(personas); });
 
     $('pngWeb').addEventListener('click', function () {
-      if (ultimo && ultimo.web) descargarPNG(ultimo.web, nombreArchivo('web'), 'Escanéame · ' + F.limpiar(personas[actual].nombre));
+      if (ultimo && ultimo.web) descargarPNG(ultimo.web, nombreArchivo('web'), 'Ficha médica web');
     });
     $('pngTexto').addEventListener('click', function () {
-      if (ultimo && ultimo.texto) descargarPNG(ultimo.texto, nombreArchivo('sin-internet'), 'Escanéame · ' + F.limpiar(personas[actual].nombre));
+      if (ultimo && ultimo.texto) descargarPNG(ultimo.texto, nombreArchivo('sin-internet'), 'Sin internet (solo texto)');
     });
 
     $('exportar').addEventListener('click', function () {
