@@ -124,6 +124,22 @@
     if (p.sangre) html += '<p style="margin:10px 0 0">Tipo de sangre: <span class="sangre">' + esc(p.sangre) + '</span></p>';
     html += '</div>';
 
+    /* --- Información médica --- */
+    var med = '';
+    if (F.limpiar(p.alergias)) med += '<div class="alerta"><dt>&#9888;&#65039; Alergias</dt><dd>' + esc(p.alergias) + '</dd></div>';
+    function campo(etq, v) { if (F.limpiar(v)) med += '<dt>' + etq + '</dt><dd>' + esc(v) + '</dd>'; }
+    campo('Enfermedades / condiciones', p.enfermedades);
+    campo('Medicamentos', p.medicamentos);
+    if (F.limpiar(p.medico) || F.limpiar(p.medicoTel)) {
+      var mt = F.telLimpio(p.medicoTel);
+      med += '<dt>Médico</dt><dd>' + esc(p.medico) +
+        (mt ? ' <a class="tel" href="tel:' + esc(mt) + '">' + esc(p.medicoTel) + '</a>' : '') + '</dd>';
+    }
+    campo('Seguro médico', p.seguro);
+    campo('Domicilio', p.direccion);
+    campo('Notas importantes', p.notas);
+    if (med) html += '<div class="tarjeta"><h2>&#129658; Información médica</h2><dl>' + med + '</dl></div>';
+
     /* --- Contactos + Ubicación --- */
     var cs = F.contactosValidos(p);
     if (cs.length) {
@@ -157,22 +173,6 @@
     var num = F.telLimpio(p.emergencia) || '911';
     html += '<div class="tarjeta"><a class="boton emergencia" href="tel:' + esc(num) +
       '">&#128657; Llamar a emergencias (' + esc(num) + ')</a></div>';
-
-    /* --- Información médica --- */
-    var med = '';
-    if (p.alergias) med += '<div class="alerta"><dt>&#9888;&#65039; Alergias</dt><dd>' + esc(p.alergias) + '</dd></div>';
-    function campo(etq, v) { if (F.limpiar(v)) med += '<dt>' + etq + '</dt><dd>' + esc(v) + '</dd>'; }
-    campo('Enfermedades / condiciones', p.enfermedades);
-    campo('Medicamentos', p.medicamentos);
-    if (p.medico || p.medicoTel) {
-      var mt = F.telLimpio(p.medicoTel);
-      med += '<dt>Médico</dt><dd>' + esc(p.medico) +
-        (mt ? ' <a class="tel" href="tel:' + esc(mt) + '">' + esc(p.medicoTel) + '</a>' : '') + '</dd>';
-    }
-    campo('Seguro médico', p.seguro);
-    campo('Domicilio', p.direccion);
-    campo('Notas importantes', p.notas);
-    if (med) html += '<div class="tarjeta"><h2>&#129658; Información médica</h2><dl>' + med + '</dl></div>';
 
     main.innerHTML = html;
 
